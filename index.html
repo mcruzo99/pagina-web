@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ NexusVisual - Plataforma Avançada de Teoria de la Comunicació i Disseny</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;0,900;1,300&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-sidebar: #111827;
+            --bg-card: #1f2937;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.2);
+            --secondary: #06b6d4;
+            --accent: #f43f5e;
+            --success: #10b981;
+            --border: #374151;
+
+            /* Pastel palette */
+            --pastel-green: #d4e9d8;
+            --pastel-green-dark: #a8ceb0;
+            --pastel-lavender: #e0daf5;
+            --pastel-lavender-dark: #b8aee8;
+            --pastel-peach: #f5e6d0;
+            --pastel-peach-dark: #e8c4a0;
+            --pastel-yellow: #f5f0c8;
+            --pastel-yellow-dark: #d4c870;
+
+            --card-text: #1a1a2e;
+            --card-text-muted: #3d3d5c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', system-ui, sans-serif; scroll-behavior: smooth; }
+        body { display: flex; background: var(--bg-main); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        /* NAV */
+        nav { width: 300px; height: 100vh; background: var(--bg-sidebar); position: fixed; padding: 2rem 1.5rem; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; z-index: 100; }
+        .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: 1px; font-family: 'Fraunces', serif; }
+        .nav-logo span { color: var(--secondary); }
+        .nav-links { margin-top: 2.5rem; flex-grow: 1; overflow-y: auto; }
+        .nav-links a { display: flex; align-items: center; color: var(--text-muted); text-decoration: none; padding: 0.85rem 1rem; margin-bottom: 0.6rem; border-radius: 0.5rem; font-weight: 500; transition: all 0.3s ease; border-left: 3px solid transparent; }
+        .nav-links a:hover, .nav-links a.active { background: linear-gradient(90deg, var(--primary-glow), transparent); color: #fff; border-left-color: var(--secondary); transform: translateX(5px); }
+        .nav-footer { font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 1rem; }
+
+        /* MAIN */
+        main { margin-left: 300px; padding: 4rem; width: calc(100% - 300px); max-width: 1400px; }
+        section { display: none; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        section.active { display: block; }
+
+        /* HERO */
+        .hero-banner { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); padding: 3rem; border-radius: 1rem; margin-bottom: 3rem; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+        .hero-banner::after { content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px; background: var(--primary); filter: blur(120px); opacity: 0.3; pointer-events: none; }
+        .hero-banner h2 { font-size: 2.8rem; font-weight: 900; background: linear-gradient(to right, #fff, var(--text-muted)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; font-family: 'Fraunces', serif; }
+        .hero-banner p { color: var(--secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; }
+
+        h3 { font-size: 1.8rem; color: #fff; margin: 3rem 0 1.5rem 0; display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-weight: 700; }
+        h3::before { content: '//'; color: var(--secondary); font-weight: bold; }
+        .intro-text { font-size: 1.05rem; line-height: 1.75; color: var(--text-muted); margin-bottom: 2rem; max-width: 850px; font-weight: 300; }
+
+        /* PASTEL GRID */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+
+        /* PASTEL CARD BASE */
+        .pcard {
+            border-radius: 1.25rem;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease;
+            cursor: default;
+        }
+        .pcard:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+
+        .pcard-content { position: relative; z-index: 2; }
+        .pcard-tag { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.65; margin-bottom: 0.5rem; color: var(--card-text); }
+        .pcard h4 { font-size: 1.3rem; font-weight: 700; color: var(--card-text); margin-bottom: 0.5rem; font-family: 'Fraunces', serif; line-height: 1.2; }
+        .pcard p { font-size: 0.88rem; line-height: 1.65; color: var(--card-text-muted); font-weight: 300; }
+
+        /* Decorative SVG container */
+        .pcard-deco { position: absolute; z-index: 1; pointer-events: none; }
+
+        /* Color variants */
+        .pcard.green  { background: linear-gradient(145deg, var(--pastel-green) 0%, #c5e0ca 100%); }
+        .pcard.lavender { background: linear-gradient(145deg, var(--pastel-lavender) 0%, #d0c8f0 100%); }
+        .pcard.peach  { background: linear-gradient(145deg, var(--pastel-peach) 0%, #edd8ba 100%); }
+        .pcard.yellow { background: linear-gradient(145deg, var(--pastel-yellow) 0%, #ece5a8 100%); }
+        .pcard.mint   { background: linear-gradient(145deg, #cff0e8 0%, #b2e0d4 100%); }
+        .pcard.rose   { background: linear-gradient(145deg, #fce4ec 0%, #f5c6d4 100%); }
+        .pcard.sky    { background: linear-gradient(145deg, #d6eeff 0%, #b8d8f5 100%); }
+        .pcard.sand   { background: linear-gradient(145deg, #f0e8d6 0%, #dfd0b4 100%); }
+
+        /* VISUAL SPECIFICS EXAMPLES */
+        .design-example { background: rgba(0,0,0,0.15); border-radius: 0.5rem; padding: 0.75rem; margin-top: 0.75rem; font-size: 0.8rem; font-family: monospace; border: 1px dashed rgba(0,0,0,0.15); color: var(--card-text); }
+
+        /* HERO'S JOURNEY TIMELINE (CIRCULAR/FLOW) */
+        .journey-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .stage-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.75rem; position: relative; transition: all 0.3s ease; }
+        .stage-card:hover { border-color: var(--secondary); transform: translateY(-3px); }
+        .stage-num { font-size: 2.5rem; font-family: 'Fraunces', serif; font-weight: 900; color: rgba(6, 182, 212, 0.15); position: absolute; top: 10px; right: 15px; }
+        .stage-card h4 { color: #fff; font-family: 'Fraunces', serif; font-size: 1.25rem; margin-bottom: 0.5rem; position: relative; z-index: 2; }
+        .stage-card .act-tag { display: inline-block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; margin-bottom: 0.75rem; }
+        .act1 { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+        .act2 { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+        .act3 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+        .stage-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+        /* BIBLIO */
+        .biblio-list { list-style: none; }
+        .biblio-list li { background: var(--bg-card); padding: 1.25rem; border-radius: 0.5rem; margin-bottom: 1rem; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .biblio-list a { color: var(--secondary); text-decoration: none; font-weight: bold; border-bottom: 1px transparent solid; transition: 0.2s; }
+        .biblio-list a:hover { border-bottom-color: var(--secondary); }
+
+        /* INTERACTIVE QUIZ SECTION */
+        .quiz-container { background: var(--bg-card); border: 1px solid var(--border); border-radius: 1rem; padding: 2.5rem; max-width: 800px; margin-top: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .quiz-question { font-size: 1.25rem; font-family: 'Fraunces', serif; color: #fff; margin-bottom: 1.5rem; font-weight: 700; }
+        .quiz-options { display: flex; flex-direction: column; gap: 1rem; }
+        .quiz-btn { background: #111827; border: 1px solid var(--border); padding: 1rem 1.5rem; border-radius: 0.5rem; color: var(--text-main); text-align: left; font-size: 0.95rem; cursor: pointer; transition: all 0.2s ease; }
+        .quiz-btn:hover { background: var(--primary-glow); border-color: var(--primary); }
+        .quiz-btn.correct { background: rgba(16, 185, 129, 0.2) !important; border-color: var(--success) !important; color: #6ee7b7; }
+        .quiz-btn.wrong { background: rgba(244, 63, 94, 0.2) !important; border-color: var(--accent) !important; color: #fda4af; }
+        .quiz-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+        .quiz-score { font-size: 0.95rem; color: var(--secondary); font-weight: bold; }
+        .action-btn { background: var(--primary); color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .action-btn:hover { background: #4f46e5; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media(max-width: 1024px) {
+            nav { width: 80px; padding: 2rem 0.5rem; }
+            nav h1, nav .nav-footer, nav a span, nav .nav-logo { display: none; }
+            main { margin-left: 80px; padding: 2rem; width: calc(100% - 80px); }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo">⚡ <span>NexusVisual</span></div>
+    <div class="nav-links">
+        <a href="#modul1" id="link-modul1" class="active" onclick="showSection('modul1')">📂 <span>Mòdul 1: Jakobson</span></a>
+        <a href="#modul2" id="link-modul2" onclick="showSection('modul2')">👁️ <span>Mòdul 2: Percepció i Color</span></a>
+        <a href="#modul3" id="link-modul3" onclick="showSection('modul3')">📢 <span>Mòdul 3: Retòrica</span></a>
+        <a href="#modul4" id="link-modul4" onclick="showSection('modul4')">🗺️ <span>Mòdul 4: Narrativa</span></a>
+        <a href="#quiz" id="link-quiz" onclick="showSection('quiz')">🧠 <span>Avaluació: Quiz</span></a>
+        <a href="#bibliografia" id="link-bibliografia" onclick="showSection('bibliografia')">📚 <span>Bibliografia</span></a>
+    </div>
+    <div class="nav-footer">Projecte Avançat 2026<br>Última actualització: Maig 2026</div>
+</nav>
+
+<main>
+
+    <section id="modul1" class="active">
+        <div class="hero-banner">
+            <p>Mòdul 1 — Marc Teòric de la Comunicació</p>
+            <h2>El Model de Roman Jakobson</h2>
+        </div>
+        <p class="intro-text">El model de Jakobson (1960) defineix l'arquitectura de qualsevol interacció visual o interfície digital. Cada funció determina el pes conceptual, la finalitat de l'entorn visual i el lligam psicològic amb l'espectador.</p>
+
+        <div class="grid">
+            <div class="pcard green">
+                <div class="pcard-deco" style="right:-30px;bottom:-30px;">
+                    <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+                        <path d="M10 130 Q80 20 150 100" stroke="#7fc48a" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.5"/>
+                        <path d="M10 155 Q90 50 160 130" stroke="#9dd4a5" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.35"/>
+                    </svg>
+                </div>
+                <div class="pcard-content">
+                    <div class="pcard-tag">Funció Emotiva</div>
+                    <h4>Emissor (Expressiva)</h4>
+                    <p>Manifesta la personalitat genuïna de la marca o creador. Cerca connectar per pura empatia estètica elemental.</p>
+                    <div class="design-example">Ex: Estil de traç, look & feel d'autor.</div>
+                </div>
+            </div>
+
+            <div class="pcard lavender">
+                <div class="pcard-deco" style="right:-20px;top:-20px;">
+                    <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
+                        <rect x="80" y="10" width="50" height="50" rx="8" stroke="#9b8fd4" stroke-width="6" fill="none" opacity="0.55"/>
+                        <line x1="105" y1="60" x2="105" y2="110" stroke="#9b8fd4" stroke-width="6" opacity="0.45"/>
+                        <rect x="60" y="110" width="50" height="50" rx="8" stroke="#9b8fd4" stroke-width="6" fill="none" opacity="0.55"/>
+                    </svg>
+                </div>
+                <div class="pcard-content">
+                    <div class="pcard-tag">Funció Conativa</div>
+                    <h4>Receptor (Apel·lativa)</h4>
+                    <p>Actua directament sobre la voluntat de l'usuari per activar una reacció immediata o modificar la seva conducta.</p>
+                    <div class="design-example">Ex: Botó de Call-to-Action (CTA) intermitent.</div>
+                </div>
+            </div>
+
+            <div class="pcard peach">
+                <div class="pcard-deco" style="right:-15px;bottom:-15px;">
+                    <svg width="150" height="150" viewBox="0 0 150 150" fill="none">
+                        <circle cx="110" cy="110" r="55" stroke="#d4896a" stroke-width="10" fill="none" opacity="0.4"/>
+                    </svg>
+                </div>
+                <div class="pcard-content">
+                    <div class="pcard-tag">Funció Referencial</div>
+                    <h4>Context (Denotativa)</h4>
+                    <p>Prioritza la dada pura, el context informatiu i l'objectivitat, evitant l'ornamentació supèrflua que provoqui ambigüitat.</p>
+                    <div class="design-example">Ex: Gràfic de barres, mapa meteorològic.</div>
+                </div>
+            </div>
+
+            <div class="pcard mint">
+                <div class="pcard-deco" style="right:10px;bottom:-20px;">
+                    <svg width="130" height="130" viewBox="0 0 130 130" fill="none">
+                        <line x1="20" y1="65" x2="110" y2="65" stroke="#3da88a" stroke-width="5" stroke-dasharray="8 6" opacity="0.45"/>
+                    </svg>
+                </div>
+                <div class="pcard-content">
+                    <div class="pcard-tag">Funció Fàtica</div>
+                    <h4>Canal (Contacte)</h4>
+                    <p>Assegura, obre o tanca la línia física de comunicació. Avala que el flux d'informació a la pantalla funcioni perfectament.</p>
+                    <div class="design-example">Ex: Spinner de càrrega (loader) animat.</div>
+                </div>
+            </div>
+
+            <div class="pcard yellow">
+                <div class="pcard-deco" style="right:-10px;top:-10px;">
+                    <svg width="140" height="140" viewBox="0 0 140 140" fill="none">
+                        <rect x="20" y="60" width="60" height="30" rx="6" stroke="#b8960a" stroke-width="4" fill="none" opacity="0.35"/>
+                    </svg>
+                </div>
+                <div class="pcard-content">
+                    <div class="pcard-tag">Funció Metalingüística</div>
+                    <h4>Codi</h4>
+                    <p>S'activa quan un element visual necessita explicar de forma explícita el sistema de signes o regles de la mateixa interfície.</p>
+                    <div class="design-example">Ex: Icona d'ajuda (Tooltip), llegenda de mapa.</div>
+                </div>
+            </div>
+
+            <div class="pcard rose">
+                <div class="pcard-deco" style="right:-20px;bottom:-20px;">
+                    <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+                        <polygon points="80,10 95,55 145,55 105,85" stroke="#c0607a" stroke-width="5" fill="none" opacity="0.35"/>
+                    </svg>
+                </div>
+                <div class="pcard-content">
+                    <div class="pcard-tag">Funció Poètica</div>
+                    <h4>Missatge (Estètica)</h4>
+                    <p>El focus central recau sobre la construcció formal, l'harmonia estètica i la bellesa interna del missatge visual.</p>
+                    <div class="design-example">Ex: Composició auria, cartellisme artístic.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="modul2">
+        <div class="hero-banner">
+            <p>Mòdul 2 — Ciències de la Percepció Visual i Semiòtica</p>
+            <h2>Percepció, Gestalt i Teoria del Color</h2>
+        </div>
+
+        <h3>Les 7 Lleis Principals de la Gestalt</h3>
+        <p class="intro-text">L'escola alemanya de la Gestalt va demostrar de quina manera el cervell humà agrupa, sintetitza i autoorganitza de forma instantània les formes per pur estalvi d'energia cognitiva.</p>
+
+        <div class="grid">
+            <div class="pcard sky">
+                <div class="pcard-content"><div class="pcard-tag">Llei 1</div><h4>Proximitat</h4><p>Els elements espacialment propers es perceben globalment com un únic grup homogeni o estructura unificada.</p></div>
+            </div>
+            <div class="pcard green">
+                <div class="pcard-content"><div class="pcard-tag">Llei 2</div><h4>Semblança</h4><p>Estímuls amb forma, mida, tipografia o color idèntic s'associen immediatament al mateix patró funcional.</p></div>
+            </div>
+            <div class="pcard lavender">
+                <div class="pcard-content"><div class="pcard-tag">Llei 3</div><h4>Continuïtat</h4><p>La ment prefereix seguir camins visuals fluids i vectors continus en lloc de salts bruscos o ruptures geomètriques.</p></div>
+            </div>
+            <div class="pcard peach">
+                <div class="pcard-content"><div class="pcard-tag">Llei 4</div><h4>Tancament</h4><p>Davant d'un contorn incomplet o obert, el cervell projecta mentalment la línia imaginària restant per clausurar la forma.</p></div>
+            </div>
+            <div class="pcard sand">
+                <div class="pcard-content"><div class="pcard-tag">Llei 5</div><h4>Figura i Fons</h4><p>La percepció aïlla l'objecte protagonista (figura) de l'espai circumdant neutre (fons) de manera binària.</p></div>
+            </div>
+            <div class="pcard mint">
+                <div class="pcard-content"><div class="pcard-tag">Llei 6</div><h4>Simetria i Ordre</h4><p>Les imatges simètriques s'assimilen com un únic element estable, proporcionant harmonia i reduint l'estrès cognitiu.</p></div>
+            </div>
+            <div class="pcard yellow">
+                <div class="pcard-content"><div class="pcard-tag">Llei 7</div><h4>Pregnància</h4><p>L'intel·lecte organitza els inputs visuals reconeixent sempre la forma geomètrica més simple, regular i directa possible.</p></div>
+            </div>
+        </div>
+
+        <h3>Significat Profund i Psicologia del Color</h3>
+        <p class="intro-text">El color no actua com un mer adorn passiu, sinó que dispara associacions neurològiques i culturals profundes:</p>
+        <div class="grid">
+            <div class="pcard rose">
+                <div class="pcard-content"><div class="pcard-tag">Psicologia</div><h4>Vermell: Impuls i Alerta</h4><p>Augmenta la pressió sanguínia. Transmet perill, passió o urgència. Emprat en missatges d'error crític i rebaixes.</p></div>
+            </div>
+            <div class="pcard sky">
+                <div class="pcard-content"><div class="pcard-tag">Psicologia</div><h4>Blau: Corporativisme i Seguretat</h4><p>Inspiració de calma profunda, ordre institucional, fredor tecnològica i fiabilitat. Color rei en banca i corporacions.</p></div>
+            </div>
+            <div class="pcard green">
+                <div class="pcard-content"><div class="pcard-tag">Psicologia</div><h4>Verd: Orgànic i Sostenibilitat</h4><p>Simbolitza la natura, la renovació biològica, la salut física, l'ètica ecològica i l'estabilitat financera.</p></div>
+            </div>
+            <div class="pcard sand">
+                <div class="pcard-content"><div class="pcard-tag">Psicologia</div><h4>Negre: Luxe i Sophistication</h4><p>Representa minimalisme absolut, poder executiu, misteri formal, elegància d'alta gamma i sobrietat.</p></div>
+            </div>
+        </div>
+
+        <h3>Semiòtica Avançada (Peirce i Saussure)</h3>
+        <div class="grid">
+            <div class="pcard lavender">
+                <div class="pcard-content"><div class="pcard-tag">Semiòtica</div><h4>Icona</h4><p>El signe posseeix una relació de semblança directa o imitació de la realitat fisica de l'objecte original (Ex: un dibuix d'una casa).</p></div>
+            </div>
+            <div class="pcard peach">
+                <div class="pcard-content"><div class="pcard-tag">Semiòtica</div><h4>Índex (Indicador)</h4><p>Connexió causal o física immediata amb el referent objectiu. No l'imita, sinó que és una conseqüència (Ex: petjada o fum).</p></div>
+            </div>
+            <div class="pcard mint">
+                <div class="pcard-content"><div class="pcard-tag">Semiòtica</div><h4>Símbol</h4><p>Unió totalment arbitrària el significat de la qual es regeix exclusivament per un pacte o convenció històrica i cultural (Ex: senyals de trànsit).</p></div>
+            </div>
+            <div class="pcard yellow">
+                <div class="pcard-content"><div class="pcard-tag">Semiòtica</div><h4>Denotació vs Connotació</h4><p>La denotació és el significat objectiu, literal i obvi de la imatge. La connotació és la capa d'interpretació ideològica i emocional.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="modul3">
+        <div class="hero-banner">
+            <p>Mòdul 3 — Estratègies de Comunicació i Persuasió</p>
+            <h2>Retòrica de la Imatge i Infografia</h2>
+        </div>
+
+        <h3>La Infografia: Anatomia de l'Eficàcia</h3>
+        <p class="intro-text">Una infografia és una unitat narrativa independent d'alt rendiment. Combina dades seques, esquemes anatòmics i codis cromàtics clars per sintetitzar processos altament complexos de manera immediata i atractiva.</p>
+
+        <h3>Antologia de Figures Retòriques Visuals</h3>
+        <p class="intro-text">Les figures de retòrica alteren deliberadament el sentit literal de les imatges per potenciar l'impacte persuasiu i estètic de l'anunci o interfície:</p>
+
+        <div class="grid">
+            <div class="pcard yellow">
+                <div class="pcard-content"><div class="pcard-tag">Substitució</div><h4>Metàfora</h4><p>Es substitueix visualment un objecte per un altre pertanyent a un univers completament aliè gràcies a una analogia o virtut compartida.</p></div>
+            </div>
+            <div class="pcard peach">
+                <div class="pcard-content"><div class="pcard-tag">Proximitat</div><h4>Metonímia</h4><p>S'estableix una transferència de significat basada en relacions de contigüitat real: la causa pel seu efecte, el contenidor pel contingut, o la part pel tot.</p></div>
+            </div>
+            <div class="pcard rose">
+                <div class="pcard-content"><div class="pcard-tag">Exageració</div><h4>Hipèrbole</h4><p>Operació de distorsió desmesurada on s'amplien o minimitzen les dimensions, qualitats o proporcions d'un element amb finalitats expressives extremes.</p></div>
+            </div>
+            <div class="pcard mint">
+                <div class="pcard-content"><div class="pcard-tag">Oposició</div><h4>Antítesi</h4><p>Enfrontament directe en una mateixa composició de dos elements visuals conceptualment contraposats (llum/foscor, ric/pobre) per generar contrast potent.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="modul4">
+        <div class="hero-banner">
+            <p>Mòdul 4 — Estructura Narrativa Universal</p>
+            <h2>Les 12 Etapes del Viatge de l'Heroi</h2>
+        </div>
+        <p class="intro-text">El monomite de Joseph Campbell, popularitzat per Christopher Vogler, descriu el patró ancestral que governa el 90% de les històries humanes (literatura, cinema, videojocs i storytelling de marques). És el mapa psicològic de la transformació.</p>
+
+        <div class="journey-grid">
+            <div class="stage-card">
+                <div class="stage-num">01</div>
+                <span class="act-tag act1">Acte I: Sortida</span>
+                <h4>Món Ordinari</h4>
+                <p>Es presenta l'heroi en la seva rutina diària, el seu entorn familiar i les seves mancances latents. Serveix per establir empatia i un punt de referència realista abans del canvi.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">02</div>
+                <span class="act-tag act1">Acte I: Sortida</span>
+                <h4>Crida a l'Aventura</h4>
+                <p>Un incident o un missatger irromp en la normalitat de l'heroi. Se li planteja un desafiament, una amenaça o una missió que l'obliga a sortir de la seva zona de confort.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">03</div>
+                <span class="act-tag act1">Acte I: Sortida</span>
+                <h4>Refús de la Crida</h4>
+                <p>L'heroi experimenta por, dubtes o obligacions morals que el frenen. Reacciona intentant rebutjar l'aventura per por a l'infern de l'incògnit o al fracàs personal.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">04</div>
+                <span class="act-tag act1">Acte I: Sortida</span>
+                <h4>Encontre amb el Mentor</h4>
+                <p>Apareix una figura de saviesa (un mestre, guia, o oracle) que li proporciona consells, entrenament, o un objecte màgic clau. Li dona la confiança necessària per acceptar el destí.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">05</div>
+                <span class="act-tag act2">Acte II: Iniciació</span>
+                <h4>Creuament del Primer Llindar</h4>
+                <p>L'heroi es compromet oficialment amb la missió. Abandona el món conegut per endinsar-se en el Món Especial, un lloc amb regles diferents, estranyes i perilloses.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">06</div>
+                <span class="act-tag act2">Acte II: Iniciació</span>
+                <h4>Proves, Aliats i Enemics</h4>
+                <p>L'heroi s'enfronta a una sèrie de reptes menors que posen a prova les seves habilitats. Aquí aprèn en qui pot confiar (aliats) i identifica els perills i rivals (enemics).</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">07</div>
+                <span class="act-tag act2">Acte II: Iniciació</span>
+                <h4>Avenç al Cavitat Més Profunda</h4>
+                <p>L'heroi i els seus aliats s'acosten al cor del perill del món especial, el quarter general de l'antagonista o el punt crític on es troba l'objectiu del viatge.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">08</div>
+                <span class="act-tag act2">Acte II: Iniciació</span>
+                <h4>L'Odissea (Gran Prova)</h4>
+                <p>El moment central de la història. L'heroi s'enfronta cara a cara amb la mort o la seva por més fosca en un combat crític. Experimenta una "mort" metafòrica i renaix transformat.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">09</div>
+                <span class="act-tag act2">Acte II: Iniciació</span>
+                <h4>Recompensa (L'Elixir / Espasa)</h4>
+                <p>Havent sobreviscut a la pitjor de les crisis, l'heroi pren possessió de l'objecte desitjat, coneixement secret, poder o reconeixement. Hi ha una celebració momentània.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">10</div>
+                <span class="act-tag act3">Acte III: Retorn</span>
+                <h4>El Camí de Retorn</h4>
+                <p>L'heroi ha de tornar a casa amb el botí, però el perill no ha acabat. Sovint s'activa una persecució frenètica o les forces restants de l'enemic intenten blocar la seva fugida.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">11</div>
+                <span class="act-tag act3">Acte III: Retorn</span>
+                <h4>Resurrecció</h4>
+                <p>La prova de foc final al llindar del món ordinari. L'heroi és sotmès a un últim examen on ha d'aplicar tot el que ha après. Es purifica completament per resoldre el conflicte.</p>
+            </div>
+            <div class="stage-card">
+                <div class="stage-num">12</div>
+                <span class="act-tag act3">Acte III: Retorn</span>
+                <h4>Retorn amb l'Elixir</h4>
+                <p>L'heroi torna al món ordinari original, però transformat per dins. Porta amb ell l'elixir (remei, lliçó, pau o tresor) per millorar o salvar la seva comunitat d'origen.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="quiz">
+        <div class="hero-banner">
+            <p>Secció Interactiva — Posa't a Prova</p>
+            <h2>Quiz Global de Validació Cognitiva</h2>
+        </div>
+        <p class="intro-text">Avalua instantàniament el teu nivell de coneixement sobre els conceptes explicats en aquesta plataforma: Jakobson, Gestalt, Semiòtica i el Viatge de l'Heroi.</p>
+
+        <div class="quiz-container">
+            <div id="quiz-box">
+                <div class="quiz-question" id="q-text">Carregant pregunta...</div>
+                <div class="quiz-options" id="q-options">
+                    </div>
+                <div class="quiz-controls">
+                    <div class="quiz-score" id="quiz-progress">Pregunta 1 de 5</div>
+                    <button class="action-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Següent Pregunta  →</button>
+                </div>
+            </div>
+            <div id="result-box" style="display:none; text-align:center;">
+                <h3 style="margin-top:0;">Quiz Finalitzat!</h3>
+                <p class="intro-text" id="result-text" style="margin: 1rem auto;"></p>
+                <button class="action-btn" onclick="restartQuiz()">Tornar a començar</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="bibliografia">
+        <div class="hero-banner">
+            <p>Documents de Referència i Fonts</p>
+            <h2>Bibliografia i Recerca Acadèmica</h2>
+        </div>
+        <ul class="biblio-list">
+            <li>
+                <div>
+                    <strong>Jakobson, R. (1960)</strong> — <em>Linguistics and Poetics</em>. M.I.T. Press.
+                </div>
+                <a href="https://www.marxists.org/reference/subject/philosophy/works/ru/jakobson.htm" target="_blank">Veure Text</a>
+            </li>
+            <li>
+                <div>
+                    <strong>Koffka, K. (1935)</strong> — <em>Principles of Gestalt Psychology</em>. Harcourt, Brace.
+                </div>
+                <a href="#" onclick="alert('Arxiu físic de biblioteca institucional.')">Arxiu</a>
+            </li>
+            <li>
+                <div>
+                    <strong>Campbell, J. (1949)</strong> — <em>The Hero with a Thousand Faces</em>. Pantheon Books.
+                </div>
+                <a href="https://archive.org/details/the-hero-with-a-thousand-faces-joseph-campbell" target="_blank">Arxiu digital</a>
+            </li>
+            <li>
+                <div>
+                    <strong>Vogler, C. (1992)</strong> — <em>The Writer's Journey: Mythic Structure for Writers</em>.
+                </div>
+                <a href="#" onclick="alert('Consultar referència editorial autoritzada.')">Info</a>
+            </li>
+        </ul>
+    </section>
+
+</main>
+
+<script>
+    // CONTROL DE SECCIONS 
+    function showSection(sectionId) {
+        // Amaga totes les seccions
+        const sections = document.querySelectorAll('main section');
+        sections.forEach(sec => sec.classList.remove('active'));
+        
+        // Desactiva tots els links de la navegació
+        const navLinks = document.querySelectorAll('.nav-links a');
+        navLinks.forEach(link => link.classList.remove('active'));
+
+        // Activa la secció i el link corresponent
+        const targetSection = document.getElementById(sectionId);
+        if(targetSection) targetSection.classList.add('active');
+        
+        const targetLink = document.getElementById('link-' + sectionId);
+        if(targetLink) targetLink.classList.add('active');
+
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    // DADES DEL QUIZ INTERACTIU
+    const quizData = [
+        {
+            q: "Quin element de la interfície prioritza la funció Fàtica de Roman Jakobson?",
+            options: [
+                "Un gràfic estadístic d'evolució temporal de dades.",
+                "Un 'loader' o spinner de càrrega animat que indica connexió activa.",
+                "Un logotip artístic amb traç propi d'autor.",
+                "Un menú clar explicatiu de la llegenda del web."
+            ],
+            correct: 1
+        },
+        {
+            q: "Quina llei de la Gestalt s'activa quan completem mentalment una línia discontínua?",
+            options: [
+                "Llei de Semblança",
+                "Llei de Figura i Fons",
+                "Llei de Tancament",
+                "Llei de Proximitat"
+            ],
+            correct: 2
+        },
+        {
+            q: "Segons Peirce, una petjada a la sorra o el fum provinent d'un bosc corresponen a:",
+            options: [
+                "Un Símbol arbitrari i acordat.",
+                "Un Índex o indicador amb causa-efecte directa.",
+                "Una Icona que imita visualment el referent.",
+                "Una lectura exclusivament connotativa."
+            ],
+            correct: 1
+        },
+        {
+            q: "En quina etapa del Viatge de l'Heroi la figura del mestre dóna l'objecte o consell clau?",
+            options: [
+                "Encontre amb el Mentor (Etapa 4)",
+                "Creuament del Primer Llindar (Etapa 5)",
+                "Retorn amb l'Elixir (Etapa 12)",
+                "Resurrecció (Etapa 11)"
+            ],
+            correct: 0
+        },
+        {
+            q: "La Hipèrbole com a figura retòrica visual es basa en:",
+            options: [
+                "Substituir un element per contigüitat física.",
+                "Enfrontar dos objectes conceptualment oposats.",
+                "L'alteració o exageració desmesurada de les proporcions visuals.",
+                "Imitar perfectament la realitat denotativa."
+            ],
+            correct: 2
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let userScore = 0;
+    let hasAnswered = false;
+
+    function initQuiz() {
+        hasAnswered = false;
+        document.getElementById('quiz-box').style.display = 'block';
+        document.getElementById('result-box').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const currentQ = quizData[currentQuestionIndex];
+        document.getElementById('q-text').innerText = currentQ.q;
+        document.getElementById('quiz-progress').innerText = `Pregunta ${currentQuestionIndex + 1} de ${quizData.length}`;
+        
+        const optionsContainer = document.getElementById('q-options');
+        optionsContainer.innerHTML = '';
+        
+        currentQ.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'quiz-btn';
+            button.innerText = option;
+            button.onclick = () => selectOption(index, button);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function selectOption(selectedIndex, clickedButton) {
+        if (hasAnswered) return; // Evita respondre cops duplicats
+        hasAnswered = true;
+        
+        const currentQ = quizData[currentQuestionIndex];
+        const buttons = document.querySelectorAll('#q-options .quiz-btn');
+        
+        if (selectedIndex === currentQ.correct) {
+            clickedButton.classList.add('correct');
+            userScore++;
+        } else {
+            clickedButton.classList.add('wrong');
+            buttons[currentQ.correct].classList.add('correct'); // Mostra la correcta
+        }
+        
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            initQuiz();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-box').style.display = 'none';
+        document.getElementById('result-box').style.display = 'block';
+        
+        const percentage = (userScore / quizData.length) * 100;
+        let evaluation = "";
+        if(percentage === 100) evaluation = "🏆 Excel·lent! Domines la teoria de la comunicació i el disseny al 100%.";
+        else if(percentage >= 60) evaluation = "👍 Ben fet! Tens una bona base teòrica consolidada.";
+        else evaluation = "📚 Cal revisar els mòduls de disseny per afermar els conceptes.";
+
+        document.getElementById('result-text').innerHTML = `Has encertat <strong>${userScore}</strong> de <strong>${quizData.length}</strong> preguntes.<br><br>${evaluation}`;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        userScore = 0;
+        initQuiz();
+    }
+
+    // Inicialitza el test interactiu en obrir la web
+    window.onload = function() {
+        initQuiz();
+    };
+</script>
+
+</body>
+</html>
